@@ -14,8 +14,43 @@
 #define SRC 0b11111111
 
 /*CONTROL REGISTER*/
-#define ECON1  0b11111
-#define EREVID 0b10010
+#define ECON1    0x1F
+
+/*Bank 0*/
+#define ERXSTL   0x08
+#define ERXSTH   0x09
+#define ERXNDL   0x0A
+#define ERXNDH   0x0B
+#define ERXRDPTL 0x0C
+#define ERXRDPTH 0x0D
+
+/*Bank 1*/
+#define ERXFCON  0x18
+#define EPKTCNT  0x19
+
+/*Bank 2*/
+#define MACON1   0x00
+#define MACON3   0x02
+#define MACON4   0x03
+#define MAMXFLL  0x0A
+#define MAMXFLH  0x0B
+#define MABBIPG  0x04
+#define MAIPGL   0x06
+#define MIREGADR 0x14
+#define MIWRL    0x16
+#define MIWRH    0x17
+
+/*Bank 3*/
+#define EREVID   0x12
+#define MAADR5   0x00
+#define MAADR6   0x01
+#define MAADR3   0x02
+#define MAADR4   0x03
+#define MAADR1   0x04
+#define MAADR2   0x05
+
+/*PHY REGISTER*/
+#define PHCON1   0x00
 
 /*BSEL1:BSEL0: Bank Select bitmask*/
 #define BLANK_0_MASK 0b00000000
@@ -30,6 +65,7 @@ void cs_disable(void);
 void enc28j60_system_reset(void);
 void enc28j60_set_bank(uint8_t mask);
 void enc28j60_write_data(uint8_t opcode, uint8_t argument, uint8_t data);
-void enc28j60_read_reg(uint8_t argument, uint8_t data, uint8_t *rx_data);
+void enc28j60_read_reg(uint8_t argument, uint8_t *rx_data);
+void enc28j60_init(void);
 
 #endif //ENC28J60_DRIVER_ENC28J60_H

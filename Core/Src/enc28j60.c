@@ -16,8 +16,8 @@ void enc28j60_write_data(uint8_t opcode, uint8_t argument, uint8_t data) {
     cs_disable();
 }
 
-void enc28j60_read_reg(uint8_t argument, uint8_t data, uint8_t *rx_data) {
-    uint8_t write_data[2] = { RCR | (argument & 0x1F), data };
+void enc28j60_read_reg(uint8_t argument, uint8_t *rx_data) {
+    uint8_t write_data[2] = { RCR | (argument & 0x1F), 0x00 };
     cs_enable();
     HAL_SPI_TransmitReceive(&hspi1, write_data, rx_data, 2, 30);
     cs_disable();
@@ -34,4 +34,52 @@ void enc28j60_system_reset(void) {
 void enc28j60_set_bank(uint8_t mask) {
     enc28j60_write_data(BFC, ECON1, 0b00000011);
     enc28j60_write_data(BFS, ECON1, mask);
+}
+
+void enc28j60_write_reg16(uint8_t opcode, uint8_t argumentl, uint8_t argumenth, uint16_t data) {
+    enc28j60_write_data(opcode, argumentl, data & 0xFF);
+    enc28j60_write_data(opcode, argumenth, (data >> 8) & 0xFF);
+}
+
+void enc28j60_write_phy(uint8_t phy_reg, uint16_t data) {
+    enc28j60_set_bank(BLANK_2_MASK);
+    enc28j60_write_data(WCR, MIREGADR, phy_reg);
+    enc28j60_write_reg16(WCR, MIWRL, MIWRH, data);
+    HAL_Delay(2);
+}
+
+void enc28j60_init(void) {
+    /*Receive Buffer*/
+    enc28j60_set_bank(BLANK_0_MASK);
+    enc28j60_write_reg16(WCR, ERXSTL, ERXSTH, 0x0000);
+    enc28j60_write_reg16(WCR, ERXNDL, ERXNDH, 0x19FF);
+    enc28j60_write_reg16(WCR, ERXRDPTL, ERXRDPTH, 0x0000);
+
+    /*Receive Filters*/
+    enc28j60_set_bank(BLANK_1_MASK);
+    enc28j60_write_data(WCR, ERXFCON, 0b10100001);
+
+    /*MAC Initialization Settings*/
+    enc28j60_set_bank(BLANK_2_MASK);
+    enc28j60_write_data(WCR, MACON1, 0b00001101);
+    enc28j60_write_data(WCR, MACON3, 0b00110011);
+    enc28j60_write_data(WCR, MACON4, 0b01000000);
+    enc28j60_write_reg16(WCR, MAMXFLL, MAMXFLH, 0x05EE);
+    enc28j60_write_data(WCR, MABBIPG, 0x15);
+    enc28j60_write_data(WCR, MAIPGL, 0x12);
+
+    /*Set local MAC address: 02:00:00:12:34:56*/
+    enc28j60_set_bank(BLANK_3_MASK);
+    enc28j60_write_data(WCR, MAADR1, 0x02);
+    enc28j60_write_data(WCR, MAADR2, 0x00);
+    enc28j60_write_data(WCR, MAADR3, 0x00);
+    enc28j60_write_data(WCR, MAADR4, 0x12);
+    enc28j60_write_data(WCR, MAADR5, 0x34);
+    enc28j60_write_data(WCR, MAADR6, 0x56);
+
+    /*PHY Initialization Settings*/
+    enc28j60_write_phy(PHCON1, 0x100);
+
+    /*Enable RXEN*/
+    enc28j60_write_data(BFS, ECON1, 0b00000100);
 }

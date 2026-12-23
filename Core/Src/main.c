@@ -46,6 +46,8 @@ SPI_HandleTypeDef hspi1;
 
 /* USER CODE BEGIN PV */
 
+uint8_t pkt_cnt[2] = {0};
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -95,11 +97,15 @@ int main(void)
 
   enc28j60_system_reset();
 
+  enc28j60_init();
+
   enc28j60_set_bank(BLANK_3_MASK);
 
   uint8_t data[2] = {0};
 
-  enc28j60_read_reg (EREVID, 0x00, data);
+  enc28j60_read_reg (EREVID, data);
+
+  enc28j60_set_bank(BLANK_1_MASK);
 
   /* USER CODE END 2 */
 
@@ -107,6 +113,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+  enc28j60_read_reg(EPKTCNT, pkt_cnt);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
