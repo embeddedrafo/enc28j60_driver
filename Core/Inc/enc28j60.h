@@ -14,9 +14,12 @@
 #define SRC 0b11111111
 
 /*CONTROL REGISTER*/
+#define ECON2    0x1E
 #define ECON1    0x1F
 
 /*Bank 0*/
+#define ERDPTL   0x00
+#define ERDPTH   0x01
 #define ERXSTL   0x08
 #define ERXSTH   0x09
 #define ERXNDL   0x0A
@@ -60,12 +63,11 @@
 
 extern SPI_HandleTypeDef hspi1;
 
-void cs_enable(void);
-void cs_disable(void);
 void enc28j60_system_reset(void);
 void enc28j60_set_bank(uint8_t mask);
 void enc28j60_write_data(uint8_t opcode, uint8_t argument, uint8_t data);
 void enc28j60_read_reg(uint8_t argument, uint8_t *rx_data);
 void enc28j60_init(void);
+void enc28j60_reading_received_packets(uint8_t *rx_data, uint8_t size);
 
 #endif //ENC28J60_DRIVER_ENC28J60_H

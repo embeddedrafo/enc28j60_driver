@@ -83,3 +83,22 @@ void enc28j60_init(void) {
     /*Enable RXEN*/
     enc28j60_write_data(BFS, ECON1, 0b00000100);
 }
+
+void enc28j60_reading_received_packets(uint8_t *rx_data, uint8_t size) {
+    static uint16_t next_packet_ptr = 0x0000;
+    enc28j60_set_bank(BLANK_0_MASK);
+    enc28j60_write_reg16(WCR, ERDPTL, ERDPTH, next_packet_ptr);
+    cs_enable();
+    uint8_t write_data[1] = {RBM};
+    HAL_SPI_Transmit(&hspi1,write_data, 1, 30);
+    HAL_SPI_Receive(&hspi1,rx_data, size, 30);
+    cs_disable();
+    next_packet_ptr = rx_data[0] | ((uint16_t)rx_data[1] << 8);
+    if (next_packet_ptr == 0x0000) {
+        enc28j60_write_reg16(WCR, ERXRDPTL, ERXRDPTH, 0x19FF);
+    } else {
+        enc28j60_write_reg16(WCR, ERXRDPTL, ERXRDPTH, next_packet_ptr - 1);
+
+    }
+    enc28j60_write_data(BFS, ECON2, 0b01000000);
+}

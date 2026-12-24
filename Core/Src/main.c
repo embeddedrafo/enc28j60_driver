@@ -47,6 +47,7 @@ SPI_HandleTypeDef hspi1;
 /* USER CODE BEGIN PV */
 
 uint8_t pkt_cnt[2] = {0};
+uint8_t rx_data[70] = {0};
 
 /* USER CODE END PV */
 
@@ -105,7 +106,6 @@ int main(void)
 
   enc28j60_read_reg (EREVID, data);
 
-  enc28j60_set_bank(BLANK_1_MASK);
 
   /* USER CODE END 2 */
 
@@ -113,7 +113,13 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-  enc28j60_read_reg(EPKTCNT, pkt_cnt);
+    enc28j60_set_bank(BLANK_1_MASK);
+    enc28j60_read_reg(EPKTCNT, pkt_cnt);
+
+    if (pkt_cnt[1]  > 0) {
+      enc28j60_reading_received_packets(rx_data, 70);
+    }
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
