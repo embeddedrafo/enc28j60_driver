@@ -47,8 +47,19 @@ SPI_HandleTypeDef hspi1;
 /* USER CODE BEGIN PV */
 
 uint8_t pkt_cnt[2] = {0};
-uint8_t rx_data[70] = {0};
-uint8_t tx_data[18] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x02, 0x00, 0x00, 0x12, 0x34, 0x56, 0x12, 0x34, 'T', 'E', 'S', 'T'};
+uint8_t rx_data[512] = {0};
+uint8_t arp_answer[42] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                          0x02, 0x00, 0x00, 0x12, 0x34, 0x56,
+                          0x08, 0x06,
+                          0x00, 0x01,
+                          0x08, 0x00,
+                          0x06,
+                          0x04,
+                          0x00, 0x02,
+                          0x02, 0x00, 0x00, 0x12, 0x34, 0x56,
+                          10,10,10,35,
+                          0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                          0x00, 0x00, 0x00, 0x00};
 
 /* USER CODE END PV */
 
@@ -114,14 +125,44 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    // enc28j60_set_bank(BLANK_1_MASK);
-    // enc28j60_read_reg(EPKTCNT, pkt_cnt);
-    //
-    // if (pkt_cnt[1]  > 0) {
-    //   enc28j60_reading_received_packets(rx_data, 70);
-    // }
-    enc28j60_write_packets(tx_data, 18);
-    HAL_Delay(1000);
+    enc28j60_set_bank(BLANK_1_MASK);
+    enc28j60_read_reg(EPKTCNT, pkt_cnt);
+
+    if (pkt_cnt[1]  > 0) {
+      enc28j60_reading_received_packets(rx_data, 70);
+
+      if (rx_data[18] == 0x08 && rx_data[19] == 0x00) {
+
+      }
+
+      if ((rx_data[18] == arp_answer[12]) && (rx_data[19] == arp_answer[13]) &&
+        (rx_data[44] == arp_answer[28]) &&
+        (rx_data[45] == arp_answer[29]) &&
+        (rx_data[46] == arp_answer[30]) &&
+        (rx_data[47] == arp_answer[31]) ) {
+
+        arp_answer[0] = rx_data[6];
+        arp_answer[1] = rx_data[7];
+        arp_answer[2] = rx_data[8];
+        arp_answer[3] = rx_data[9];
+        arp_answer[4] = rx_data[10];
+        arp_answer[5] = rx_data[11];
+
+        arp_answer[32] = rx_data[6];
+        arp_answer[33] = rx_data[7];
+        arp_answer[34] = rx_data[8];
+        arp_answer[35] = rx_data[9];
+        arp_answer[36] = rx_data[10];
+        arp_answer[37] = rx_data[11];
+
+        arp_answer[38] = rx_data[34];
+        arp_answer[39] = rx_data[35];
+        arp_answer[40] = rx_data[36];
+        arp_answer[41] = rx_data[37];
+
+        enc28j60_write_packets(arp_answer, 42);
+      }
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
