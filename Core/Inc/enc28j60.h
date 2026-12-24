@@ -20,6 +20,12 @@
 /*Bank 0*/
 #define ERDPTL   0x00
 #define ERDPTH   0x01
+#define EWRPTL   0x02
+#define EWRPTH   0x03
+#define ETXSTL   0x04
+#define ETXSTH   0x05
+#define ETXNDL   0x06
+#define ETXNDH   0x07
 #define ERXSTL   0x08
 #define ERXSTH   0x09
 #define ERXNDL   0x0A
@@ -68,6 +74,7 @@ void enc28j60_set_bank(uint8_t mask);
 void enc28j60_write_data(uint8_t opcode, uint8_t argument, uint8_t data);
 void enc28j60_read_reg(uint8_t argument, uint8_t *rx_data);
 void enc28j60_init(void);
-void enc28j60_reading_received_packets(uint8_t *rx_data, uint8_t size);
+void enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t size);
+void enc28j60_write_packets(uint8_t *tx_data, uint16_t size);
 
 #endif //ENC28J60_DRIVER_ENC28J60_H

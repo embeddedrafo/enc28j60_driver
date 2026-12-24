@@ -84,12 +84,12 @@ void enc28j60_init(void) {
     enc28j60_write_data(BFS, ECON1, 0b00000100);
 }
 
-void enc28j60_reading_received_packets(uint8_t *rx_data, uint8_t size) {
+void enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t size) {
     static uint16_t next_packet_ptr = 0x0000;
     enc28j60_set_bank(BLANK_0_MASK);
     enc28j60_write_reg16(WCR, ERDPTL, ERDPTH, next_packet_ptr);
-    cs_enable();
     uint8_t write_data[1] = {RBM};
+    cs_enable();
     HAL_SPI_Transmit(&hspi1,write_data, 1, 30);
     HAL_SPI_Receive(&hspi1,rx_data, size, 30);
     cs_disable();
@@ -101,4 +101,17 @@ void enc28j60_reading_received_packets(uint8_t *rx_data, uint8_t size) {
 
     }
     enc28j60_write_data(BFS, ECON2, 0b01000000);
+}
+
+void enc28j60_write_packets(uint8_t *tx_data, uint16_t size) {
+    enc28j60_set_bank(BLANK_0_MASK);
+    enc28j60_write_reg16(WCR, ETXSTL, ETXSTH, 0x1A00);
+    enc28j60_write_reg16(WCR, EWRPTL, EWRPTH, 0x1A00);
+    uint8_t write_command[2] = {WBM, 0x00};
+    cs_enable();
+    HAL_SPI_Transmit(&hspi1,write_command, 2, 30);
+    HAL_SPI_Transmit(&hspi1,tx_data, size, 30);
+    cs_disable();
+    enc28j60_write_reg16(WCR, ETXNDL, ETXNDH, 0x1A00 + size);
+    enc28j60_write_data(BFS, ECON1, 0b00001000);
 }

@@ -48,6 +48,7 @@ SPI_HandleTypeDef hspi1;
 
 uint8_t pkt_cnt[2] = {0};
 uint8_t rx_data[70] = {0};
+uint8_t tx_data[18] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x02, 0x00, 0x00, 0x12, 0x34, 0x56, 0x12, 0x34, 'T', 'E', 'S', 'T'};
 
 /* USER CODE END PV */
 
@@ -113,13 +114,14 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    enc28j60_set_bank(BLANK_1_MASK);
-    enc28j60_read_reg(EPKTCNT, pkt_cnt);
-
-    if (pkt_cnt[1]  > 0) {
-      enc28j60_reading_received_packets(rx_data, 70);
-    }
-
+    // enc28j60_set_bank(BLANK_1_MASK);
+    // enc28j60_read_reg(EPKTCNT, pkt_cnt);
+    //
+    // if (pkt_cnt[1]  > 0) {
+    //   enc28j60_reading_received_packets(rx_data, 70);
+    // }
+    enc28j60_write_packets(tx_data, 18);
+    HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
