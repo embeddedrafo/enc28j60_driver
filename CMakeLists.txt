@@ -34,7 +34,9 @@ enable_language(C ASM)
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME}
         Core/Inc/enc28j60.h
-        Core/Src/enc28j60.c)
+        Core/Src/enc28j60.c
+        Core/Inc/net.h
+        Core/Src/net.c)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
