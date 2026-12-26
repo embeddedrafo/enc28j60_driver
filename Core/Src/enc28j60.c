@@ -84,23 +84,32 @@ void enc28j60_init(void) {
     enc28j60_write_data(BFS, ECON1, 0b00000100);
 }
 
-void enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t size) {
+/* ENC28J60 rx_data buffer layout (6-byte header + Ethernet frame):
+ * [0..1]  Next Packet Pointer (little-endian)
+ * [2..3]  Received Byte Count (little-endian, INCLUDES 4-byte trailing CRC)
+ * [4..5]  Receive Status Vector flags (bit 23 = Received Ok)
+ * [6..]   Raw Ethernet frame (14-byte MAC header + IPv4 + ICMP/UDP)
+ */
+
+uint16_t enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t max_size) {
     static uint16_t next_packet_ptr = 0x0000;
     enc28j60_set_bank(BLANK_0_MASK);
     enc28j60_write_reg16(WCR, ERDPTL, ERDPTH, next_packet_ptr);
     uint8_t write_data[1] = {RBM};
     cs_enable();
     HAL_SPI_Transmit(&hspi1,write_data, 1, 30);
-    HAL_SPI_Receive(&hspi1,rx_data, size, 30);
+    HAL_SPI_Receive(&hspi1,rx_data, 6, 30);
+    uint16_t packet_size = ((uint16_t)rx_data[3] << 8) | rx_data[2];
+    HAL_SPI_Receive(&hspi1,&rx_data[6], packet_size, 30);
     cs_disable();
     next_packet_ptr = rx_data[0] | ((uint16_t)rx_data[1] << 8);
     if (next_packet_ptr == 0x0000) {
         enc28j60_write_reg16(WCR, ERXRDPTL, ERXRDPTH, 0x19FF);
     } else {
         enc28j60_write_reg16(WCR, ERXRDPTL, ERXRDPTH, next_packet_ptr - 1);
-
     }
     enc28j60_write_data(BFS, ECON2, 0b01000000);
+    return packet_size - 4;
 }
 
 void enc28j60_write_packets(uint8_t *tx_data, uint16_t size) {

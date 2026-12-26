@@ -74,7 +74,7 @@ void enc28j60_set_bank(uint8_t mask);
 void enc28j60_write_data(uint8_t opcode, uint8_t argument, uint8_t data);
 void enc28j60_read_reg(uint8_t argument, uint8_t *rx_data);
 void enc28j60_init(void);
-void enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t size);
+uint16_t enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t max_size);
 void enc28j60_write_packets(uint8_t *tx_data, uint16_t size);
 
 #endif //ENC28J60_DRIVER_ENC28J60_H
