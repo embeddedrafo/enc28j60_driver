@@ -96,8 +96,8 @@ void net_poll(void) {
                 (rx_data[46] == arp_answer[30]) &&
                 (rx_data[47] == arp_answer[31]) ) {
 
-                copy_bytes(&arp_answer[0], &rx_data[6], 6);
-                copy_bytes(&arp_answer[32], &rx_data[6], 6);
+                copy_bytes(&arp_answer[0], &rx_data[12], 6);
+                copy_bytes(&arp_answer[32], &rx_data[28], 6);
                 copy_bytes(&arp_answer[38], &rx_data[34], 4);
 
                 enc28j60_write_packets(arp_answer, 42);
