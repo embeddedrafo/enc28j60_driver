@@ -1,5 +1,7 @@
 #include "net.h"
 
+static const uint8_t ip_addess[4] = {10, 10, 10, 35};
+
 static uint8_t pkt_cnt[2] = {0};
 static uint8_t rx_data[256] = {0};
 static uint8_t arp_answer[42] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -11,7 +13,7 @@ static uint8_t arp_answer[42] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                  0x04,
                                  0x00, 0x02,
                                  0x02, 0x00, 0x00, 0x12, 0x34, 0x56,
-                                 10,10,10,35,
+                                 ip_addess[0],ip_addess[1],ip_addess[2],ip_addess[3],
                                  0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                  0x00, 0x00, 0x00, 0x00};
 
@@ -25,7 +27,7 @@ static uint8_t ping_answer[98] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                   0x00,
                                   0x01,
                                   0x00, 0x00,
-                                  10, 10, 10, 35,
+                                  ip_addess[0],ip_addess[1],ip_addess[2],ip_addess[3],
                                   0x00, 0x00, 0x00, 0x00,
                                   0x00,
                                   0x00,
@@ -33,9 +35,8 @@ static uint8_t ping_answer[98] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                   0x00, 0x00,
                                   0x00, 0x00};
 
-uint16_t checksum(const uint8_t *addr, uint16_t count) {
+static uint16_t checksum(const uint8_t *addr, uint16_t count) {
     uint32_t sum = 0;
-
     while (count > 1) {
         sum += ((uint16_t)addr[0] << 8) | addr[1];
         addr += 2;
@@ -53,6 +54,12 @@ uint16_t checksum(const uint8_t *addr, uint16_t count) {
     return (uint16_t)(~sum);
 }
 
+static void copy_bytes(uint8_t *dst, const uint8_t *src, uint16_t len) {
+    for (uint16_t i = 0; i < len; i++) {
+        dst[i] = src[i];
+    }
+}
+
 void net_poll(void) {
 
     enc28j60_set_bank(BLANK_1_MASK);
@@ -65,25 +72,10 @@ void net_poll(void) {
             rx_data[40] == 0x08 && rx_data[36] == 10 && rx_data[37] == 10 &&
             rx_data[38] == 10 && rx_data[39] == 35) {
 
-            for (uint8_t i = 0; i < 6; i++) {
-                ping_answer[i] = rx_data[i + 12];
-            }
-
-            for (uint8_t i = 15; i < 23; i++) {
-                ping_answer[i] = rx_data[i + 6];
-            }
-
-            for (uint8_t i = 30; i < 34; i++) {
-                ping_answer[i] = rx_data[i + 2];
-            }
-
-            for (uint8_t i = 38; i < 42; i++) {
-                ping_answer[i] = rx_data[i + 6];
-            }
-
-            for (uint8_t i = 42; i < 98; i++) {
-                ping_answer[i] = rx_data[i + 6];
-            }
+            copy_bytes(ping_answer, &rx_data[12], 6);
+            copy_bytes(&ping_answer[15], &rx_data[21], 8);
+            copy_bytes(&ping_answer[30], &rx_data[32], 4);
+            copy_bytes(&ping_answer[38], &rx_data[44], 60);
 
             ping_answer[24] = 0x00;
             ping_answer[25] = 0x00;
@@ -104,16 +96,10 @@ void net_poll(void) {
                 (rx_data[46] == arp_answer[30]) &&
                 (rx_data[47] == arp_answer[31]) ) {
 
-                for (uint8_t i = 0; i < 6; i++) {
-                    arp_answer[i] = rx_data[i + 6];
-                }
+                copy_bytes(&arp_answer[0], &rx_data[6], 6);
+                copy_bytes(&arp_answer[32], &rx_data[6], 6);
+                copy_bytes(&arp_answer[38], &rx_data[34], 4);
 
-                for (uint8_t i = 32; i < 38; i++) {
-                    arp_answer[i] = rx_data[i - 26];
-                }
-                for (uint8_t i = 38; i < 42; i++) {
-                    arp_answer[i] = rx_data[i - 4];
-                }
                 enc28j60_write_packets(arp_answer, 42);
           }
     }
