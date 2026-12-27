@@ -1,0 +1,6 @@
+#ifndef ENC28J60_DRIVER_MOTOR_CONTROL_H
+#define ENC28J60_DRIVER_MOTOR_CONTROL_H
+
+void motor_control_init(void);
+
+#endif //ENC28J60_DRIVER_MOTOR_CONTROL_H

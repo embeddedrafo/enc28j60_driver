@@ -3,6 +3,7 @@
 
 #include "main.h"
 #include <stdint.h>
+#include "net_config.h"
 
 /*Opcode*/
 #define RCR 0b00000000
@@ -62,10 +63,10 @@
 #define PHCON1   0x00
 
 /*BSEL1:BSEL0: Bank Select bitmask*/
-#define BLANK_0_MASK 0b00000000
-#define BLANK_1_MASK 0b00000001
-#define BLANK_2_MASK 0b00000010
-#define BLANK_3_MASK 0b00000011
+#define BANK_0_MASK 0b00000000
+#define BANK_1_MASK 0b00000001
+#define BANK_2_MASK 0b00000010
+#define BANK_3_MASK 0b00000011
 
 extern SPI_HandleTypeDef hspi1;
 
@@ -74,7 +75,7 @@ void enc28j60_set_bank(uint8_t mask);
 void enc28j60_write_data(uint8_t opcode, uint8_t argument, uint8_t data);
 void enc28j60_read_reg(uint8_t argument, uint8_t *rx_data);
 void enc28j60_init(void);
-uint16_t enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t max_size);
+uint16_t enc28j60_reading_received_packets(uint8_t *rx_data);
 void enc28j60_write_packets(uint8_t *tx_data, uint16_t size);
 
 #endif //ENC28J60_DRIVER_ENC28J60_H

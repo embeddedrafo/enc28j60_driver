@@ -1,5 +1,7 @@
 #include "enc28j60.h"
 
+static const uint8_t mac[6] = {MAC_ADDR};
+
 void cs_enable(void) {
     HAL_GPIO_WritePin(CS_GPIO_Port, CS_Pin, GPIO_PIN_RESET);
 }
@@ -42,7 +44,7 @@ void enc28j60_write_reg16(uint8_t opcode, uint8_t argumentl, uint8_t argumenth, 
 }
 
 void enc28j60_write_phy(uint8_t phy_reg, uint16_t data) {
-    enc28j60_set_bank(BLANK_2_MASK);
+    enc28j60_set_bank(BANK_2_MASK);
     enc28j60_write_data(WCR, MIREGADR, phy_reg);
     enc28j60_write_reg16(WCR, MIWRL, MIWRH, data);
     HAL_Delay(2);
@@ -50,17 +52,17 @@ void enc28j60_write_phy(uint8_t phy_reg, uint16_t data) {
 
 void enc28j60_init(void) {
     /*Receive Buffer*/
-    enc28j60_set_bank(BLANK_0_MASK);
+    enc28j60_set_bank(BANK_0_MASK);
     enc28j60_write_reg16(WCR, ERXSTL, ERXSTH, 0x0000);
     enc28j60_write_reg16(WCR, ERXNDL, ERXNDH, 0x19FF);
     enc28j60_write_reg16(WCR, ERXRDPTL, ERXRDPTH, 0x0000);
 
     /*Receive Filters*/
-    enc28j60_set_bank(BLANK_1_MASK);
+    enc28j60_set_bank(BANK_1_MASK);
     enc28j60_write_data(WCR, ERXFCON, 0b10100001);
 
     /*MAC Initialization Settings*/
-    enc28j60_set_bank(BLANK_2_MASK);
+    enc28j60_set_bank(BANK_2_MASK);
     enc28j60_write_data(WCR, MACON1, 0b00001101);
     enc28j60_write_data(WCR, MACON3, 0b00110011);
     enc28j60_write_data(WCR, MACON4, 0b01000000);
@@ -69,13 +71,13 @@ void enc28j60_init(void) {
     enc28j60_write_data(WCR, MAIPGL, 0x12);
 
     /*Set local MAC address: 02:00:00:12:34:56*/
-    enc28j60_set_bank(BLANK_3_MASK);
-    enc28j60_write_data(WCR, MAADR1, 0x02);
-    enc28j60_write_data(WCR, MAADR2, 0x00);
-    enc28j60_write_data(WCR, MAADR3, 0x00);
-    enc28j60_write_data(WCR, MAADR4, 0x12);
-    enc28j60_write_data(WCR, MAADR5, 0x34);
-    enc28j60_write_data(WCR, MAADR6, 0x56);
+    enc28j60_set_bank(BANK_3_MASK);
+    enc28j60_write_data(WCR, MAADR1, mac[0]);
+    enc28j60_write_data(WCR, MAADR2, mac[1]);
+    enc28j60_write_data(WCR, MAADR3, mac[2]);
+    enc28j60_write_data(WCR, MAADR4, mac[3]);
+    enc28j60_write_data(WCR, MAADR5, mac[4]);
+    enc28j60_write_data(WCR, MAADR6, mac[5]);
 
     /*PHY Initialization Settings*/
     enc28j60_write_phy(PHCON1, 0x100);
@@ -91,9 +93,9 @@ void enc28j60_init(void) {
  * [6..]   Raw Ethernet frame (14-byte MAC header + IPv4 + ICMP/UDP)
  */
 
-uint16_t enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t max_size) {
+uint16_t enc28j60_reading_received_packets(uint8_t *rx_data) {
     static uint16_t next_packet_ptr = 0x0000;
-    enc28j60_set_bank(BLANK_0_MASK);
+    enc28j60_set_bank(BANK_0_MASK);
     enc28j60_write_reg16(WCR, ERDPTL, ERDPTH, next_packet_ptr);
     uint8_t write_data[1] = {RBM};
     cs_enable();
@@ -113,7 +115,7 @@ uint16_t enc28j60_reading_received_packets(uint8_t *rx_data, uint16_t max_size) 
 }
 
 void enc28j60_write_packets(uint8_t *tx_data, uint16_t size) {
-    enc28j60_set_bank(BLANK_0_MASK);
+    enc28j60_set_bank(BANK_0_MASK);
     enc28j60_write_reg16(WCR, ETXSTL, ETXSTH, 0x1A00);
     enc28j60_write_reg16(WCR, EWRPTL, EWRPTH, 0x1A00);
     uint8_t write_command[2] = {WBM, 0x00};

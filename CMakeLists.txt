@@ -36,7 +36,12 @@ add_executable(${CMAKE_PROJECT_NAME}
         Core/Inc/enc28j60.h
         Core/Src/enc28j60.c
         Core/Inc/net.h
-        Core/Src/net.c)
+        Core/Src/net.c
+        Core/Inc/tmc2209.h
+        Core/Src/tmc2209.c
+        Core/Inc/motor_control.h
+        Core/Src/motor_control.c
+        Core/Inc/net_config.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
