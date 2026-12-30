@@ -15,6 +15,8 @@
 #define IP_ADDRES "10.10.10.35"
 #define UDP_PORT  5000
 
+// sendto(sock, freq_msg, sizeof(freq_msg), 0, (struct sockaddr *)&addr, sizeof(addr));
+
 void send_udp_packet(int sock, struct sockaddr_in *addr, const uint8_t *data, size_t len) {
     sendto(sock, data, len, 0, (struct sockaddr *)addr, sizeof(*addr));
     printf("UDP packet sent (%zu bytes)!\n\n", len);
