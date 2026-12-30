@@ -123,6 +123,8 @@ void tmc2209_init_default(tmc2209_t *handler)
 	tmc2209_set_current(handler, 550, 1100, 6);
 
 	tmc2209_write_register(handler, CHOPCONF, chopconf);
+
+	tmc2209_write_register(handler, VACTUAL, 0);
 }
 
 /* ==================== CURRENT CONTROL ==================== */

@@ -27,10 +27,14 @@ uint8_t receive_array(uint8_t *arr, uint8_t size){
     return 0;
 }
 
+void tim3_stop(void) {
+    HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
+    __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0);
+}
+
 void timer3_set_freq(uint16_t freq) {
     if (freq == 0) {
-        HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
-        __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0);
+        tim3_stop();
         tmc2209_disable(&motorX);
         return;
     }
@@ -60,10 +64,13 @@ void udp_command(const uint8_t *data, uint16_t len) {
             tmc2209_enable(&motorX);
             break;
         case 0x02:
+            tim3_stop();
+            tmc2209_set_vactual(&motorX, 0);
             tmc2209_disable(&motorX);
             break;
         case 0x03:
             if (len >=3 ) {
+                tmc2209_set_vactual(&motorX, 0);
                 timer3_set_freq((uint16_t)(data[1]) << 8 |
                 (uint16_t)(data[2]));
             }
@@ -111,13 +118,16 @@ void udp_command(const uint8_t *data, uint16_t len) {
             break;
         case 0x0B:
             if (len >= 5) {
+                tim3_stop();
                 tmc2209_set_vactual(&motorX, (int32_t)(((uint32_t)data[1] << 24) |
                                                         (uint32_t)data[2] << 16  |
                                                         (uint32_t)data[3] << 8   |
                                                         (uint32_t)data[4]));
+                tmc2209_enable(&motorX);
             }
             break;
         case 0x0C:
+            tim3_stop();
             tmc2209_init_default(&motorX);
             break;
     }
