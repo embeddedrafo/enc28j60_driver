@@ -36,9 +36,12 @@ C firmware for **STM32F411CEU6** to control a **TMC2209** stepper driver over Et
 ping 10.10.10.35
 
 # Build & run Linux client
-gcc pc_client/main.c -o motor_cli && ./motor_cli
-```
+gcc "console application/main.c" -o motor_cli && ./motor_cli
 
+# Cross-compile for Windows (64-bit & 32-bit) on Linux
+x86_64-w64-mingw32-gcc "console application/main.c" -o motor_cli_win64.exe -lws2_32
+i686-w64-mingw32-gcc "console application/main.c" -o motor_cli_win32.exe -lws2_32
+```
 ## Roadmap
 - [x] ENC28J60 SPI driver, ARP, ICMP, UDP
 - [x] TMC2209 UART driver & `0x01`–`0x0C` UDP commands
